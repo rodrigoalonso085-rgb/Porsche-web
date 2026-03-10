@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Porsche: Leyenda del Automovilismo</title>
+    <!-- Favicon con el escudo de Porsche -->
+    <link rel="icon" type="image/x-icon" href="https://www.porsche.com/favicon.ico">
+    
+    <!-- Datos Estructurados JSON-LD -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "Porsche: Leyenda del Automovilismo",
+      "author": {
+        "@type": "Person",
+        "name": "Rodrigo Alonso Fernández"
+      },
+      "description": "Un archivo histórico dedicado a la ingeniería y pasión de Porsche en las carreras de resistencia. Explora modelos icónicos como el 917K, el 956 y las historias más fascinantes de Le Mans.",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Cuál es el Porsche de carreras más legendario?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "El Porsche 917K con la decoración azul y naranja de Gulf es considerado uno de los iconos más grandes del automovilismo mundial."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué es el Porsche 'Pink Pig'?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Es el Porsche 917/20, un modelo experimental de 1971 pintado de rosa con diagramas de cortes de carnicero tras ser rechazado por sus patrocinadores por su forma ancha."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué modelo introdujo la tecnología híbrida moderna en Le Mans?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "El Porsche 919 Hybrid fue el encargado de dominar la era híbrida logrando tres victorias consecutivas en las 24 Horas de Le Mans."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Cuál fue el primer Porsche en usar la transmisión PDK?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "El Porsche 956 C del Grupo C fue pionero en implementar la transmisión de doble embrague PDK para optimizar el rendimiento en pista."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué motor equipa el legendario 917K?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "El Porsche 917K está propulsado por un motor V12 de 12 cilindros planos capaz de entregar más de 600 CV de potencia."
+          }
+        }
+      ]
+    }
+    </script>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        porsche: {
+                            red: '#D5001C',
+                            black: '#000000',
+                            gray: '#333333',
+                            cream: '#F2F2F0'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Configuración para el desplazamiento suave y margen por el header fijo */
+        html {
+            scroll-behavior: smooth;
+            /* El scroll-padding-top asegura que el título no quede debajo del header de 4rem (h-16) */
+            scroll-padding-top: 5rem;
+        }
+
+        body {
+            background-color: #F2F2F0;
+            color: #1A1A1A;
+            overflow-x: hidden;
+        }
+
+        /* Efecto de persiana/deslizamiento para el menú lateral */
+        #mobile-menu {
+            transform: translateX(-100%);
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        #mobile-menu.open {
+            transform: translateX(0);
+        }
+
+        #menu-overlay {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        #menu-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        #car-img {
+            transition: opacity 0.5s ease-in-out, transform 0.7s ease;
+            object-fit: cover;
+        }
+
+        .model-btn {
+            transition: all 0.3s ease;
+        }
+
+        .model-btn.active {
+            background-color: #D5001C;
+            color: #fff;
+            border-color: #D5001C;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(213, 0, 28, 0.3);
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .anecdote-img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            border-bottom: 3px solid #D5001C;
+        }
+
+        .carousel-dot {
+            transition: all 0.3s ease;
+        }
+
+        .carousel-dot.active {
+            background-color: #D5001C;
+            width: 1.5rem;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- HEADER (ACTUALIZADO A NEGRO CON LETRAS BLANCAS) -->
+    <header class="fixed top-0 left-0 right-0 h-16 bg-black shadow-sm z-40 flex items-center justify-between px-6 border-b border-white/10">
+        <button id="menu-btn" class="p-2 text-white hover:bg-white/10 rounded-lg transition-colors">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+        </button>
+
+        <div class="text-xl font-black tracking-widest text-white uppercase italic">
+            PORSCHE <span class="text-porsche-red">ARCHIVE</span>
+        </div>
+
+        <div class="w-8"></div>
+    </header>
+
+    <!-- MENÚ LATERAL -->
+    <div id="menu-overlay" class="fixed inset-0 bg-black/50 z-40 backdrop-blur-sm" onclick="toggleMenu()"></div>
+    <nav id="mobile-menu" class="fixed top-0 left-0 w-4/5 max-w-sm h-full bg-white z-50 shadow-2xl flex flex-col p-8">
+        <div class="flex justify-between items-center mb-10 border-b pb-4 text-porsche-black">
+            <h2 class="text-2xl font-black uppercase italic">Explorar</h2>
+            <button onclick="toggleMenu()" class="p-2 text-gray-400 hover:text-porsche-red transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <ul class="space-y-6 text-lg font-bold uppercase tracking-tighter text-gray-800">
+            <li><a href="#inicio" onclick="toggleMenu()" class="hover:text-porsche-red transition-colors block py-2">Inicio</a></li>
+            <li><a href="#modelos" onclick="toggleMenu()" class="hover:text-porsche-red transition-colors block py-2">Iconos Le Mans</a></li>
+            <li><a href="#anecdotas" onclick="toggleMenu()" class="hover:text-porsche-red transition-colors block py-2">Historias Ocultas</a></li>
+        </ul>
+    </nav>
+
+    <!-- CONTENIDO -->
+    <main class="flex-grow pt-24 px-4 pb-12 space-y-16 max-w-4xl mx-auto w-full">
+
+        <!-- HERO -->
+        <section id="inicio">
+            <div class="bg-porsche-black text-white rounded-3xl p-10 relative overflow-hidden shadow-2xl border border-gray-800">
+                <!-- IMAGEN DEL HERO -->
+                <img src="assets/imagenes/porsche918.png" alt="Porsche 918 Spyder" class="absolute inset-0 w-full h-full object-cover opacity-40">
+                
+                <div class="relative z-10 max-w-lg">
+                    <span class="text-porsche-red font-black text-xs tracking-widest uppercase mb-4 block">Herencia Le Mans</span>
+                    <h1 class="text-4xl md:text-5xl font-black mb-6 leading-none italic uppercase tracking-tighter">La Obsesión por Ganar.</h1>
+                    <p class="text-gray-400 mb-8 leading-relaxed font-medium">No fabricamos simples coches de carreras; construimos extensiones de la voluntad humana. Siente el latido de Stuttgart a través de las leyendas que escribieron con fuego y gasolina su nombre en la eternidad de Le Mans.</p>
+                    <button onclick="document.getElementById('modelos').scrollIntoView({behavior: 'smooth'})" class="bg-porsche-red text-white px-8 py-4 rounded-full font-black text-sm uppercase tracking-widest hover:bg-red-700 transition-all transform hover:scale-105 shadow-lg shadow-red-900/20">
+                        Descubrir Leyendas
+                    </button>
+                </div>
+                <div class="absolute -right-20 -bottom-20 w-80 h-80 bg-porsche-red/10 rounded-full blur-3xl"></div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN DE MODELOS (CARRUSEL DINÁMICO) -->
+        <section id="modelos" class="relative">
+            <div class="flex items-center gap-3 mb-8">
+                <div class="w-2 h-8 bg-porsche-red rounded-full"></div>
+                <h2 class="text-3xl font-black uppercase italic text-gray-900 tracking-tighter">Iconos de Competición</h2>
+            </div>
+            
+            <!-- Selector Tipo Carrusel / Tabs -->
+            <div class="flex space-x-3 overflow-x-auto pb-6 mb-2 hide-scrollbar">
+                <button id="btn-917" onclick="manualUpdate('917', this)" class="model-btn flex-shrink-0 bg-white border-2 border-gray-200 px-8 py-3 rounded-full text-xs font-black uppercase tracking-widest active">917K GULF #20</button>
+                <button id="btn-956" onclick="manualUpdate('956', this)" class="model-btn flex-shrink-0 bg-white border-2 border-gray-200 px-8 py-3 rounded-full text-xs font-black uppercase tracking-widest">956 C ROTHMANS</button>
+                <button id="btn-919" onclick="manualUpdate('919', this)" class="model-btn flex-shrink-0 bg-white border-2 border-gray-200 px-8 py-3 rounded-full text-xs font-black uppercase tracking-widest">919 HYBRID</button>
+                <button id="btn-911" onclick="manualUpdate('911', this)" class="model-btn flex-shrink-0 bg-white border-2 border-gray-200 px-8 py-3 rounded-full text-xs font-black uppercase tracking-widest">911 GT1-98</button>
+            </div>
+
+            <!-- Tarjeta Principal con efecto de transición -->
+            <div id="car-card" class="card overflow-hidden group">
+                <div class="relative bg-neutral-900 h-64 md:h-[500px] flex items-center justify-center overflow-hidden">
+                    <img id="car-img" src="assets/imagenes/porsche917kgulf.png" 
+                         alt="Coche Porsche" class="w-full h-full object-cover opacity-100 group-hover:scale-105 transition-transform duration-1000">
+                    
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent"></div>
+                    
+                    <div class="absolute bottom-8 left-8 flex flex-col gap-1">
+                        <span id="car-year" class="bg-porsche-red text-white text-[11px] font-black px-3 py-1.5 rounded-sm uppercase tracking-tighter inline-block w-fit shadow-lg">1971</span>
+                        <h3 id="car-label" class="text-white text-3xl font-black uppercase italic tracking-tighter drop-shadow-md">Gulf Racing #20</h3>
+                    </div>
+
+                    <!-- Indicadores tipo carrusel -->
+                    <div class="absolute bottom-8 right-8 flex gap-2">
+                        <div class="carousel-dot active w-2 h-2 rounded-full bg-white/50"></div>
+                        <div class="carousel-dot w-2 h-2 rounded-full bg-white/50"></div>
+                        <div class="carousel-dot w-2 h-2 rounded-full bg-white/50"></div>
+                        <div class="carousel-dot w-2 h-2 rounded-full bg-white/50"></div>
+                    </div>
+                </div>
+                
+                <div class="p-10 relative">
+                    <h3 id="car-name" class="text-4xl font-black italic uppercase mb-4 tracking-tighter text-porsche-black">Porsche 917 K GULF</h3>
+                    <p id="car-desc" class="text-gray-600 text-base leading-relaxed mb-10 font-medium border-l-4 border-porsche-red pl-6 italic">
+                        El coche de carreras definitivo. Con su motor de 12 cilindros planos y la mítica decoración Gulf azul y naranja, el 917K dominó Le Mans y se convirtió en leyenda absoluta.
+                    </p>
+                    <div class="grid grid-cols-2 gap-8">
+                        <div class="bg-gray-50 p-6 rounded-2xl border-2 border-gray-100 group-hover:border-porsche-red/10 transition-colors">
+                            <span class="block text-[10px] text-gray-400 uppercase font-black mb-1 tracking-widest">Motorización</span>
+                            <span id="car-power" class="font-black text-porsche-red text-2xl italic leading-none">630 CV (V12)</span>
+                        </div>
+                        <div class="bg-gray-50 p-6 rounded-2xl border-2 border-gray-100 group-hover:border-porsche-red/10 transition-colors">
+                            <span class="block text-[10px] text-gray-400 uppercase font-black mb-1 tracking-widest">Ratio Peso/Potencia</span>
+                            <span id="car-weight" class="font-black text-gray-900 text-2xl italic leading-none">800 kg</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ANÉCDOTAS -->
+        <section id="anecdotas">
+            <div class="flex items-center gap-3 mb-8">
+                <div class="w-2 h-8 bg-porsche-red rounded-full"></div>
+                <h2 class="text-3xl font-black uppercase italic text-gray-900 tracking-tighter">Historias Ocultas</h2>
+            </div>
+            
+            <div class="space-y-6">
+                <details class="group card overflow-hidden" open>
+                    <summary class="flex justify-between items-center p-6 cursor-pointer list-none font-black uppercase italic text-lg tracking-tighter hover:text-porsche-red transition-colors">
+                        <span>La Leyenda del "Pink Pig" (Cerdo Rosa)</span>
+                        <span class="text-porsche-red transition group-open:rotate-180">
+                            <svg fill="none" height="24" width="24" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </span>
+                    </summary>
+                    <div class="border-t-2 border-gray-100">
+                        <img src="assets/imagenes/porschepinkpig.png" 
+                             alt="Porsche 917/20 Pink Pig Original" class="anecdote-img">
+                        <div class="p-8">
+                            <p class="text-gray-700 text-base leading-relaxed mb-4 font-bold italic border-b border-porsche-red pb-2 inline-block">
+                                "El coche que se convirtió en una burla... y luego en un mito."
+                            </p>
+                            <p class="text-gray-600 text-sm leading-relaxed mb-4 font-medium">
+                                En 1971, Porsche diseñó el <strong>917/20</strong> para probar una aerodinámica radical. El coche era tan ancho y redondeado que Martini se negó a decorarlo por considerarlo "espantoso".
+                            </p>
+                            <p class="text-gray-600 text-sm leading-relaxed font-medium">
+                                Porsche respondió pintándolo de rosa con líneas de puntos indicando los <strong>cortes de carne</strong> de un cerdo (jamón, chuleta, etc.). Aunque no ganó, hoy es la pieza favorita del museo Porsche.
+                            </p>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-black py-16 text-center">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col items-center">
+            <div class="w-16 h-1 bg-porsche-red mb-8"></div>
+            <p class="font-black text-white tracking-[0.6em] uppercase mb-4 italic text-sm">PORSCHE MOTORSPORT</p>
+            <p class="text-gray-400 text-[10px] uppercase font-black tracking-widest italic">Archivo de Investigación Local &bull; 2024</p>
+        </div>
+    </footer>
+
+    <script>
+        const menuBtn = document.getElementById('menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuOverlay = document.getElementById('menu-overlay');
+        let isMenuOpen = false;
+        let slideInterval;
+        let currentIndex = 0;
+        const keys = ['917', '956', '919', '911'];
+
+        // Función para abrir/cerrar menú con efecto persiana
+        function toggleMenu() {
+            isMenuOpen = !isMenuOpen;
+            if (isMenuOpen) {
+                mobileMenu.classList.add('open');
+                menuOverlay.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            } else {
+                mobileMenu.classList.remove('open');
+                menuOverlay.classList.remove('open');
+                document.body.style.overflow = '';
+            }
+        }
+
+        if(menuBtn) menuBtn.addEventListener('click', toggleMenu);
+
+        // --- BASE DE DATOS DE IMÁGENES LOCALES ---
+        const carData = {
+            '917': {
+                index: 0,
+                name: 'Porsche 917 K GULF',
+                year: '1971',
+                desc: 'El prototipo definitivo que dio a Porsche su gloria absoluta. Con su motor de 12 cilindros planos y la mítica decoración Gulf azul y naranja, el 917K dominó Le Mans y se convirtió en leyenda absoluta.',
+                power: '630 CV (V12)',
+                weight: '800 kg',
+                label: 'Gulf Racing #20',
+                img: 'assets/imagenes/porsche917kgulf.png'
+            },
+            '956': {
+                index: 1,
+                name: 'Porsche 956 C ROTHMANS',
+                year: '1982',
+                desc: 'Dominó la era del Grupo C con su icónica decoración Rothmans. Fue el primer Porsche en utilizar la transmisión PDK y estableció récords que duraron décadas.',
+                power: '620 CV (Turbo)',
+                weight: '840 kg',
+                label: 'Rothmans Legend',
+                img: 'assets/imagenes/porsche956 rothmans.png'
+            },
+            '919': {
+                index: 2,
+                name: 'Porsche 919 HYBRID LMP1',
+                year: '2017',
+                desc: 'La nave espacial moderna. Logró tres victorias consecutivas en Le Mans (2015-2017) con un sistema híbrido de 800 voltios extremadamente complejo.',
+                power: '>900 CV (Hybrid)',
+                weight: '875 kg',
+                label: 'Modern LMP1 King',
+                img: 'assets/imagenes/porsche919 hybrid.png'
+            },
+            '911': {
+                index: 3,
+                name: 'Porsche 911 GT1-98',
+                year: '1998',
+                desc: 'El 911 más radical de la historia. Diseñado exclusivamente para vencer en Le Mans, batió a los prototipos con su chasis de fibra de carbono.',
+                power: '550 CV (Flat-6)',
+                weight: '940 kg',
+                label: 'GT Evolution',
+                img: 'assets/imagenes/porsche911gt1.png'
+            }
+        };
+
+        function updateCar(key) {
+            const data = carData[key];
+            const img = document.getElementById('car-img');
+            const dots = document.querySelectorAll('.carousel-dot');
+            const btns = document.querySelectorAll('.model-btn');
+            
+            if (!img) return;
+
+            currentIndex = data.index;
+
+            // Actualizar botones
+            btns.forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById('btn-' + key);
+            if(activeBtn) activeBtn.classList.add('active');
+
+            // Actualizar puntos del carrusel
+            dots.forEach(dot => dot.classList.remove('active'));
+            if(dots[data.index]) dots[data.index].classList.add('active');
+
+            // Efecto de carga/transición
+            img.style.opacity = '0.3';
+            img.style.transform = 'scale(1.08)';
+            
+            setTimeout(() => {
+                const nameEl = document.getElementById('car-name');
+                const yearEl = document.getElementById('car-year');
+                const descEl = document.getElementById('car-desc');
+                const powerEl = document.getElementById('car-power');
+                const weightEl = document.getElementById('car-weight');
+                const labelEl = document.getElementById('car-label');
+
+                if(nameEl) nameEl.innerText = data.name;
+                if(yearEl) yearEl.innerText = data.year;
+                if(descEl) descEl.innerText = data.desc;
+                if(powerEl) powerEl.innerText = data.power;
+                if(weightEl) weightEl.innerText = data.weight;
+                if(labelEl) labelEl.innerText = data.label;
+                
+                img.src = data.img;
+                
+                img.onload = () => { 
+                    img.style.opacity = '1'; 
+                    img.style.transform = 'scale(1)';
+                };
+            }, 250);
+        }
+
+        function manualUpdate(key, btnElement) {
+            updateCar(key);
+            resetTimer();
+        }
+
+        function nextSlide() {
+            let nextIndex = (currentIndex + 1) % keys.length;
+            updateCar(keys[nextIndex]);
+        }
+
+        function startTimer() {
+            slideInterval = setInterval(nextSlide, 5000); 
+        }
+
+        function resetTimer() {
+            clearInterval(slideInterval);
+            startTimer();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const firstBtn = document.querySelector('.model-btn');
+            if (firstBtn) firstBtn.classList.add('active');
+            startTimer();
+        });
+    </script>
+</body>
+</html>
